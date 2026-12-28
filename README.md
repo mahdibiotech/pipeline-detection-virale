@@ -1,223 +1,95 @@
-# pipeline-detection-virale
-Un pipeline bioinformatique pour l'alignement de reads, l’analyse de k-mers et la détection de génomes viraux.
-Pipeline d’analyse de reads, alignement, analyse de k-mers et détection virale
+[🇬🇧 English](README.md) · [🇫🇷 Français](README.fr.md)
 
+# Viral Genome Detection Pipeline
 
- Présentation
-Ce projet bioinformatique a été réalisé dans le cadre de la formation en bioinformatique et vise à développer un pipeline automatisé capable de :
+A bioinformatics workflow for read simulation, alignment, k-mer analysis of unmapped reads and exploration of candidate viral signatures.
 
-Simuler des reads à partir de génomes viraux.
+## Project goals
 
-Effectuer un alignement rapide des reads simulés ou réels sur des génomes de référence.
+- Simulate sequencing reads from viral genomes in FASTA format.
+- Align simulated or real reads against reference genomes.
+- Extract unmapped reads and analyse their k-mer frequencies.
+- Search frequent k-mers against multiple viral genomes.
+- Generate text reports and plots to inspect the results.
 
-Analyser les k-mers des reads non alignés pour détecter d’éventuelles signatures spécifiques.
+This project demonstrates comparative sequence-analysis steps. It is a research/portfolio pipeline, not a clinical diagnostic tool.
 
-Valider les alignements en testant les k-mers détectés contre plusieurs génomes viraux.
+## Repository structure
 
-Générer des rapports statistiques et graphiques sur les résultats.
+| File or directory | Purpose |
+| --- | --- |
+| simulate_reads.py | Simulate FASTQ reads from viral genome sequences. |
+| Final.py | Align reads against reference genomes using k-mers and Parasail. |
+| analyse_kmers.py | Analyse k-mers from unmapped reads. |
+| validation_coronavirus.py | Search candidate k-mers against multiple viral genomes. |
+| requirements.txt | Python dependencies. |
+| genomes/ | Reference genomes. |
+| data/ | Input data and simulated FASTQ reads. |
+| results/ | Alignment, k-mer and validation results. |
+| figures/ | Generated plots. |
 
-Ce pipeline permet d'illustrer les étapes essentielles d’une analyse comparative de séquences et peut être adapté à des cas réels de détection virale ou de métagénomique ciblée.
+## Requirements and installation
 
- Table des matières
-Objectifs du projet
+- Python 3.8 or later.
+- Biopython, Parasail, pandas and Matplotlib.
 
-Organisation du dépôt
+Install dependencies:
 
-Installation et dépendances
+    pip install -r requirements.txt
 
-Détails du pipeline
+Or install them manually:
 
-Spécifications des fichiers
+    pip install biopython parasail pandas matplotlib
 
-Commandes d’exécution
+## Workflow
 
-Analyse des résultats
+### 1. Read simulation
 
-Exemple de workflow complet
+simulate_reads.py accepts a compressed or uncompressed FASTA file and generates a FASTQ.GZ file containing the requested number of reads.
 
-Crédits et Licence
+### 2. Read alignment
 
-Contact
+Final.py performs k-mer-based alignment with Parasail. Parameters include k-mer length (--k) and minimum score threshold (--score_threshold). Documented outputs include an alignment TSV and the unmapped reads.
 
- Objectifs du projet
-Simuler des jeux de reads à partir de génomes viraux FASTA.
+### 3. K-mer analysis of unmapped reads
 
-Réaliser un alignement par parcours de k-mers avec calcul de score.
+analyse_kmers.py counts k-mer frequencies in unmapped reads and produces a text file of the most frequent k-mers and a PNG plot.
 
-Extraire les reads non alignés et effectuer une analyse de fréquence de leurs k-mers.
+### 4. Multi-genome validation
 
-Valider les k-mers les plus fréquents en les recherchant dans d’autres génomes viraux.
+validation_coronavirus.py searches frequent k-mers against multiple genomes and produces a summary of occurrences and alignments.
 
-Produire des rapports textuels et graphiques exploitables pour l’analyse.
+## File formats
 
- Organisation du dépôt
+Inputs: reference genomes in FASTA (.fna or .fna.gz) and reads in FASTQ (.fastq.gz).  
+Outputs: alignment TSV, unmapped FASTQ.GZ reads, a list/plot of dominant k-mers and a text summary of multi-genome validation.
 
-simulate_reads.py : Script de simulation de reads FASTQ à partir de séquences de génomes viraux.
+## Example commands
 
-Final.py : Script d'alignement des reads simulés contre les génomes de référence à l’aide de k-mers.
+Simulate reads:
 
-analyse_kmers.py : Script d’analyse des k-mers issus des reads non alignés, pour détecter les séquences fréquentes.
+    python simulate_reads.py --fasta_path genomes/virus.fna.gz --output_path data/sim_reads.fastq.gz --num_reads 10000
 
-validation_coronavirus.py : Script de validation finale des k-mers contre plusieurs génomes viraux pour évaluer leur spécificité.
+Align reads:
 
-requirements.txt : Fichier listant toutes les dépendances Python nécessaires à l’exécution des scripts.
+    python Final.py --genomes genomes/genome1.fna genomes/genome2.fna --reads data/sim_reads.fastq.gz --out_dir results/ --k 11 --score_threshold 90
 
-README.md : Fichier de documentation du projet, expliquant son objectif, son fonctionnement et son organisation.
+Analyse k-mers:
 
-genomes/ : Dossier contenant les fichiers de génomes viraux utilisés comme référence pour l’alignement.
+    python analyse_kmers.py --input results/non_aligned_reads.fastq.gz --k 31 --top_n 50
 
-data/ : Dossier regroupant les jeux de données et les reads simulés au format FASTQ.
+Validate across genomes:
 
-results/ : Dossier contenant les résultats des alignements, des analyses de k-mers et des validations.
+    python validation_coronavirus.py --genomes genomes/genome1.fna genomes/genome2.fna --reads1 data/reads_1.fastq.gz --reads2 data/reads_2.fastq.gz
 
-figures/ : Dossier regroupant les graphiques et visualisations générés à partir des résultats.
+Adapt file names and parameters to the input data actually available in the repository.
 
-⚙️ Installation et dépendances:
---------------
-Prérequis
-Python ≥ 3.8
----------------
-Modules Python requis :
+## Interpretation and limitations
 
-- Biopython
+A high alignment score can help identify matches for further inspection. Frequent k-mers may be candidate signatures, but their presence alone does not confirm viral identity. Multi-genome validation helps assess their specificity. Biological interpretation requires appropriate references and independent validation.
 
-- Parasail
+## Credits
 
-- Pandas
+Developed as part of a university bioinformatics training programme.
 
-- Matplotlib
---------------
-Installation rapide
-
-pip install -r requirements.txt
--------------------------------
-Sinon, installation manuelle :
-
-pip install biopython parasail pandas matplotlib
-----------------------------------------
- Détails du pipeline
- 1. Simulation de reads
-Script : simulate_reads.py
-
-Prend en entrée un fichier FASTA compressé ou non.
-
-Génère un nombre défini de reads aléatoires.
-
-Produit un fichier FASTQ.gz contenant les reads simulés.
-
-
- 2. Alignement des reads sur génomes
-Script : Final.py
-
-Alignement par k-mers avec Parasail.
-
-Paramètres personnalisables :
-
-Taille des k-mers (--k)
-
-Seuil de score minimal (--score_threshold)
-
-Produit :
-
-Fichier TSV des alignements (out_dir/alignement.tsv)
-
-Fichier des reads non alignés.
-
-
- 3. Analyse des k-mers des reads non alignés
-Script : analyse_kmers.py
-
-Compte la fréquence des k-mers dans les reads restants.
-
-Produit :
-
-Fichier texte des k-mers les plus fréquents.
-
-Graphique PNG des k-mers dominants.
-
-
-4. Validation des k-mers contre plusieurs génomes
-Script : validation_coronavirus.py
-
-Recherche les k-mers fréquents dans plusieurs génomes viraux.
-
-Affiche les occurrences et génère un résumé des alignements.
-
- Spécifications des fichiers
-Fichiers d’entrée :
-Génomes : FASTA (.fna ou .fna.gz)
-
-Reads simulés ou réels : FASTQ (.fastq.gz)
-
-Fichiers de sortie :
-Alignements : .tsv
-
-Reads non alignés : .fastq.gz
-
-Top k-mers : fichier texte et graphique
-
-Validation multi-génomes : résumé final .txt
-------------------------------------------------------------------------------------------------------------
-------------------------------------------------------------------------------------------------------------
-🖥 Commandes d’exécution:
----------------------------
-Simulation de reads:
-
-python simulate_reads.py --fasta_path genomes/virus.fna.gz --output_path data/sim_reads.fastq.gz --num_reads 10000
-
-Alignement:
-
-python Final.py --genomes genomes/genome1.fna genomes/genome2.fna --reads data/sim_reads.fastq.gz --out_dir results/ --k 11 --score_threshold 90
-
-Analyse de k-mers:
-
-python analyse_kmers.py --input results/non_aligned_reads.fastq.gz --k 31 --top_n 50
-
-Validation multi-génomes:
-
-python validation_coronavirus.py --genomes genomes/genome1.fna genomes/genome2.fna --reads1 data/reads_1.fastq.gz --reads2 data/reads_2.fastq.gz
-
-############################################
-###########################################
-
-
- Analyse des résultats
-Alignements : Score ≥90 → alignement fiable.
-
-K-mers fréquents : peuvent indiquer des signatures virales spécifiques.
-
-Validation multi-génomes : Permet de confirmer ou d’éliminer des virus candidats.
-
-Les graphiques produits permettent de visualiser :
-
-La répartition des scores.
-
-Les fréquences des k-mers dominants.
-*************************************************************************************************************
-🛠️ Exemple de workflow complet
-
-# 1. Simuler des reads
-python simulate_reads.py --fasta_path genomes/GCF_000862245.1_ViralProj15330_genomic.fna.gz --output_path data/sim_reads.fastq.gz --num_reads 10000
-
-# 2. Aligner les reads
-python Final.py --genomes genomes/genome1.fna genomes/genome2.fna --reads data/sim_reads.fastq.gz --out_dir results/ --k 11 --score_threshold 90
-
-# 3. Analyser les k-mers non alignés
-python analyse_kmers.py --input results/non_aligned_reads.fastq.gz --k 31 --top_n 50
-
-# 4. Valider sur plusieurs génomes
-python validation_coronavirus.py --genomes genomes/genome1.fna genomes/genome2.fna --reads1 data/reads_1.fastq.gz --reads2 data/reads_2.fastq.gz
-***************************************************************************************************************
- Crédits 
-Projet réalisé dans le cadre d’une formation universitaire en bioinformatique.
-Développé par Attabi Mohamed El Mahdi.
-
-
- Contact
-Pour toute question, suggestion ou collaboration :
-
-Mail: attabi.mahdi@gmail.com
-
- Remarque
-Ce pipeline est optimisé pour les analyses virales à petite ou moyenne échelle et peut être facilement adapté à d’autres applications (détection bactérienne, métagénomique environnementale, etc).
-
+**Author: Mahdi Attabi** · [GitHub](https://github.com/mahdibiotech)
